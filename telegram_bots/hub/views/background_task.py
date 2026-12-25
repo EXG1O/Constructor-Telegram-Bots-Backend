@@ -7,7 +7,7 @@ from rest_framework.mixins import CreateModelMixin, UpdateModelMixin
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
-from rest_framework.viewsets import ReadOnlyModelViewSet
+from rest_framework.viewsets import GenericViewSet, ReadOnlyModelViewSet
 
 from django_filters.rest_framework import BooleanFilter, DjangoFilterBackend, FilterSet
 
@@ -78,7 +78,7 @@ class BackgroundTaskResultViewSet(
     IDLookupMixin,
     TelegramBotMixin,
     CreateModelMixin,
-    ReadOnlyModelViewSet[BackgroundTaskResult],
+    GenericViewSet[BackgroundTaskResult],
 ):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
@@ -90,11 +90,7 @@ class BackgroundTaskResultViewSet(
             self.telegram_bot.background_tasks, id=self.kwargs['task_id']
         )
 
-    def get_queryset(self) -> QuerySet[BackgroundTaskResult]:
-        return self.task.results.all()
-
     def get_serializer_context(self) -> dict[str, Any]:
         context: dict[str, Any] = super().get_serializer_context()
         context.update({'task': self.task})
-
         return context

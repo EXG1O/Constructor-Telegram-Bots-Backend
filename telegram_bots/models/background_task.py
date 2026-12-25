@@ -32,6 +32,9 @@ class BackgroundTask(AbstractBlock):
             MaxValueValidator(settings.TELEGRAM_BOT_MAX_BACKGROUND_TASK_INTERVAL),
         ],
     )
+    last_completed_date = models.DateTimeField(
+        _('Дата последнего выполнения'), blank=True, null=True
+    )
     target_connections = None
 
     if TYPE_CHECKING:

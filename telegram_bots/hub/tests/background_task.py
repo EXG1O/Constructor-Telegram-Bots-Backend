@@ -114,7 +114,6 @@ class BackgroundTaskResultViewSetTestCase(
         super().setUp()
 
         self.factory = APIRequestFactory()
-
         self.current_datetime: datetime = timezone.now()
 
         self.task_result: BackgroundTaskResult = self.background_task.results.create(
@@ -125,24 +124,19 @@ class BackgroundTaskResultViewSetTestCase(
             'telegram_bot_id': self.telegram_bot.id,
             'task_id': self.background_task.id,
         }
-        self.detail_url_kwargs: dict[str, Any] = {
-            **self.list_url_kwargs,
-            'id': self.task_result.id,
-        }
-
         self.list_url: str = reverse(
             'api:telegram-bots-hub:telegram-bot-background-task-result-list',
             kwargs=self.list_url_kwargs,
         )
-        self.detail_url: str = reverse(
-            'api:telegram-bots-hub:telegram-bot-background-task-result-detail',
-            kwargs=self.detail_url_kwargs,
-        )
 
     def test_invalid_telegram_bot_id(self) -> None:
-        view = BackgroundTaskResultViewSet.as_view({'get': 'list'})
+        view = BackgroundTaskResultViewSet.as_view({'post': 'create'})
 
-        request: Request = self.factory.get(self.list_url)
+        request: Request = self.factory.post(
+            self.list_url,
+            {'chat_ids': [self.bot_chat.id], 'completed_date': self.current_datetime},
+            format='json',
+        )
         force_authenticate(request, self.hub, self.hub.service_token)  # type: ignore [arg-type]
 
         view_kwargs: dict[str, Any] = self.list_url_kwargs.copy()
@@ -152,9 +146,13 @@ class BackgroundTaskResultViewSetTestCase(
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
     def test_invalid_task_id(self) -> None:
-        view = BackgroundTaskResultViewSet.as_view({'get': 'list'})
+        view = BackgroundTaskResultViewSet.as_view({'post': 'create'})
 
-        request: Request = self.factory.get(self.list_url)
+        request: Request = self.factory.post(
+            self.list_url,
+            {'chat_ids': [self.bot_chat.id], 'completed_date': self.current_datetime},
+            format='json',
+        )
         force_authenticate(request, self.hub, self.hub.service_token)  # type: ignore [arg-type]
 
         view_kwargs: dict[str, Any] = self.list_url_kwargs.copy()
@@ -162,44 +160,6 @@ class BackgroundTaskResultViewSetTestCase(
 
         response: Response = view(request, **view_kwargs)
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
-
-    def test_invalid_id(self) -> None:
-        view = BackgroundTaskResultViewSet.as_view({'get': 'retrieve'})
-
-        request: Request = self.factory.get(self.detail_url)
-        force_authenticate(request, self.hub, self.hub.service_token)  # type: ignore [arg-type]
-
-        view_kwargs: dict[str, Any] = self.detail_url_kwargs.copy()
-        view_kwargs['id'] = 0
-
-        response: Response = view(request, **view_kwargs)
-        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
-
-    def test_list(self) -> None:
-        view = BackgroundTaskResultViewSet.as_view({'get': 'list'})
-
-        request: Request = self.factory.get(self.list_url)
-        assert_view_basic_protected(
-            view, request, self.hub.service_token, **self.list_url_kwargs
-        )
-
-        force_authenticate(request, self.hub, self.hub.service_token)  # type: ignore [arg-type]
-
-        response: Response = view(request, **self.list_url_kwargs)
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-
-    def test_retrieve(self) -> None:
-        view = BackgroundTaskResultViewSet.as_view({'get': 'retrieve'})
-
-        request: Request = self.factory.get(self.detail_url)
-        assert_view_basic_protected(
-            view, request, self.hub.service_token, **self.detail_url_kwargs
-        )
-
-        force_authenticate(request, self.hub, self.hub.service_token)  # type: ignore [arg-type]
-
-        response: Response = view(request, **self.detail_url_kwargs)
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
 
     def test_create(self) -> None:
         view = BackgroundTaskResultViewSet.as_view({'post': 'create'})
@@ -230,4 +190,8 @@ class BackgroundTaskResultViewSetTestCase(
         self.assertEqual(self.background_task.results.count(), 10)
         self.assertTrue(
             self.background_task.results.filter(chats=self.bot_chat).exists()
+        )
+        self.background_task.refresh_from_db(fields=['last_completed_date'])
+        self.assertEqual(
+            self.background_task.last_completed_date, self.current_datetime
         )

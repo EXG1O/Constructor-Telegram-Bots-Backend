@@ -14,7 +14,8 @@ from typing import Any
 class BackgroundTaskSerializer(TelegramBotMixin, BlockSerializer[BackgroundTask]):
     class Meta(BlockSerializer.Meta):
         model = BackgroundTask
-        fields = BlockSerializer.Meta.fields + ['interval']
+        fields = BlockSerializer.Meta.fields + ['interval', 'last_completed_date']
+        read_only_fields = ['last_completed_date']
 
     def validate(self, data: dict[str, Any]) -> dict[str, Any]:
         if not self.instance:
