@@ -1,6 +1,6 @@
 from .action import Action, ActionMessageDeletion
 from .api_request import APIRequest
-from .background_task import BackgroundTask
+from .background_task import BackgroundTask, BackgroundTaskResult
 from .chat import Chat
 from .condition import Condition, ConditionPart
 from .connection import Connection
@@ -43,6 +43,7 @@ __all__ = [
     'Condition',
     'ConditionPart',
     'BackgroundTask',
+    'BackgroundTaskResult',
     'APIRequest',
     'DatabaseOperation',
     'DatabaseCreateOperation',

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-06 13:22+0000\n"
+"POT-Creation-Date: 2026-12-25 14:12+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -391,8 +391,23 @@ msgstr "Data"
 msgid "Интервал"
 msgstr "Interval"
 
+msgid "Дата последнего выполнения"
+msgstr "Last completion date"
+
 msgid "Фоновые задачи"
 msgstr "Background tasks"
+
+msgid "Чаты"
+msgstr "Chats"
+
+msgid "Дата выполнения"
+msgstr "Completion date"
+
+msgid "Результат фоновой задачи"
+msgstr "Background task result"
+
+msgid "Результаты фоновых задач"
+msgstr "Background task results"
 
 msgid "Название"
 msgstr "Name"
@@ -426,9 +441,6 @@ msgstr "Blocked"
 
 msgid "Чат"
 msgstr "Chat"
-
-msgid "Чаты"
-msgstr "Chats"
 
 msgid "Первое значение"
 msgstr "First value"

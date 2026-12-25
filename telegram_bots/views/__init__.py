@@ -1,6 +1,10 @@
 from .action import ActionViewSet, DiagramActionViewSet
 from .api_request import APIRequestViewSet, DiagramAPIRequestViewSet
-from .background_task import BackgroundTaskViewSet, DiagramBackgroundTaskViewSet
+from .background_task import (
+    BackgroundTaskResultViewSet,
+    BackgroundTaskViewSet,
+    DiagramBackgroundTaskViewSet,
+)
 from .chat import ChatViewSet
 from .condition import ConditionViewSet, DiagramConditionViewSet
 from .connection import ConnectionViewSet
@@ -35,6 +39,7 @@ __all__ = [
     'DiagramConditionViewSet',
     'BackgroundTaskViewSet',
     'DiagramBackgroundTaskViewSet',
+    'BackgroundTaskResultViewSet',
     'APIRequestViewSet',
     'DiagramAPIRequestViewSet',
     'DatabaseOperationViewSet',

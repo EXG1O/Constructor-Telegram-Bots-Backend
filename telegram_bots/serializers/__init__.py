@@ -4,7 +4,11 @@ from .action import (
     DiagramActionSerializer,
 )
 from .api_request import APIRequestSerializer, DiagramAPIRequestSerializer
-from .background_task import BackgroundTaskSerializer, DiagramBackgroundTaskSerializer
+from .background_task import (
+    BackgroundTaskResultSerializer,
+    BackgroundTaskSerializer,
+    DiagramBackgroundTaskSerializer,
+)
 from .chat import ChatSerializer
 from .condition import (
     ConditionPartSerializer,
@@ -73,6 +77,7 @@ __all__ = [
     'DiagramConditionSerializer',
     'BackgroundTaskSerializer',
     'DiagramBackgroundTaskSerializer',
+    'BackgroundTaskResultSerializer',
     'APIRequestSerializer',
     'DiagramAPIRequestSerializer',
     'DatabaseOperationSerializer',

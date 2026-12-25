@@ -3,6 +3,7 @@ from rest_framework.routers import SimpleRouter
 from .views import (
     ActionViewSet,
     APIRequestViewSet,
+    BackgroundTaskResultViewSet,
     BackgroundTaskViewSet,
     ChatViewSet,
     ConditionViewSet,
@@ -49,6 +50,11 @@ router.register(
     f'{base_path}/background-tasks',
     BackgroundTaskViewSet,
     basename=f'{base_name}-background-task',
+)
+router.register(
+    f'{base_path}/background-tasks/<int:task_id>/results',
+    BackgroundTaskResultViewSet,
+    basename=f'{base_name}-background-task-result',
 )
 router.register(
     f'{base_path}/api-requests',

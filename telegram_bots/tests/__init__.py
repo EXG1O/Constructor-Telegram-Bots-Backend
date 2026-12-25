@@ -1,6 +1,7 @@
 from .action import ActionViewSetTestCase, DiagramActionViewSetTestCase
 from .api_request import APIRequestViewSetTestCase, DiagramAPIRequestViewSetTestCase
 from .background_task import (
+    BackgroundTaskResultViewSetTestCase,
     BackgroundTaskViewSetTestCase,
     DiagramBackgroundTaskViewSetTestCase,
 )
@@ -48,6 +49,7 @@ __all__ = [
     'DiagramConditionViewSetTestCase',
     'BackgroundTaskViewSetTestCase',
     'DiagramBackgroundTaskViewSetTestCase',
+    'BackgroundTaskResultViewSetTestCase',
     'APIRequestViewSetTestCase',
     'DiagramAPIRequestViewSetTestCase',
     'DatabaseOperationViewSetTestCase',

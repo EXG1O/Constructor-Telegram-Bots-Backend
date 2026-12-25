@@ -1,23 +1,26 @@
 from django.db.models import QuerySet
+from django.shortcuts import get_object_or_404
+from django.utils.functional import cached_property
 
 from rest_framework.decorators import action
-from rest_framework.mixins import UpdateModelMixin
+from rest_framework.mixins import CreateModelMixin, UpdateModelMixin
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
-from rest_framework.viewsets import ReadOnlyModelViewSet
+from rest_framework.viewsets import GenericViewSet, ReadOnlyModelViewSet
 
 from django_filters.rest_framework import BooleanFilter, DjangoFilterBackend, FilterSet
 
 from constructor_telegram_bots.filters import NumberInFilter
 from constructor_telegram_bots.mixins import IDLookupMixin
 
-from ...models import BackgroundTask
+from ...models import BackgroundTask, BackgroundTaskResult
 from ..authentication import TokenAuthentication
-from ..serializers import BackgroundTaskSerializer
+from ..serializers import BackgroundTaskResultSerializer, BackgroundTaskSerializer
 from .mixins import TelegramBotMixin
 
 from http import HTTPMethod
+from typing import Any
 
 
 class BackgroundTaskFilter(FilterSet):
@@ -69,3 +72,25 @@ class BackgroundTaskViewSet(
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data)
+
+
+class BackgroundTaskResultViewSet(
+    IDLookupMixin,
+    TelegramBotMixin,
+    CreateModelMixin,
+    GenericViewSet[BackgroundTaskResult],
+):
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
+    serializer_class = BackgroundTaskResultSerializer
+
+    @cached_property
+    def task(self) -> BackgroundTask:
+        return get_object_or_404(
+            self.telegram_bot.background_tasks, id=self.kwargs['task_id']
+        )
+
+    def get_serializer_context(self) -> dict[str, Any]:
+        context: dict[str, Any] = super().get_serializer_context()
+        context.update({'task': self.task})
+        return context
