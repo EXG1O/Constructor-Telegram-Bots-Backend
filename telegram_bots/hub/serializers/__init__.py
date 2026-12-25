@@ -1,6 +1,6 @@
 from .action import ActionMessageDeletionSerializer, ActionSerializer
 from .api_request import APIRequestSerializer
-from .background_task import BackgroundTaskSerializer
+from .background_task import BackgroundTaskResultSerializer, BackgroundTaskSerializer
 from .chat import ChatSerializer, ChatUserSerializer
 from .condition import (
     ConditionPartSerializer,
@@ -49,6 +49,7 @@ __all__ = [
     'ConditionSerializer',
     'ConditionPartSerializer',
     'BackgroundTaskSerializer',
+    'BackgroundTaskResultSerializer',
     'APIRequestSerializer',
     'DatabaseOperationSerializer',
     'DatabaseCreateOperationSerializer',

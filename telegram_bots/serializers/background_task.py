@@ -1,8 +1,10 @@
 from django.conf import settings
 
+from rest_framework import serializers
+
 from constructor_telegram_bots.utils.serializers import validate_max_count
 
-from ..models import BackgroundTask
+from ..models import BackgroundTask, BackgroundTaskResult
 from .base import BlockSerializer, DiagramSerializer
 from .mixins import TelegramBotMixin
 
@@ -46,3 +48,12 @@ class DiagramBackgroundTaskSerializer(DiagramSerializer[BackgroundTask]):
             'status',
             'interval',
         ]
+
+
+class BackgroundTaskResultSerializer(serializers.ModelSerializer[BackgroundTaskResult]):
+    chat_count = serializers.IntegerField(read_only=True)
+
+    class Meta:
+        model = BackgroundTaskResult
+        fields = ['id', 'chat_count', 'completed_date']
+        read_only_fields = ['id', 'completed_date']

@@ -1,6 +1,9 @@
 from .action import ActionViewSetTestCase
 from .api_request import APIRequestViewSetTestCase
-from .background_task import BackgroundTaskViewSetTestCase
+from .background_task import (
+    BackgroundTaskResultViewSetTestCase,
+    BackgroundTaskViewSetTestCase,
+)
 from .chat import ChatViewSetTestCase
 from .condition import ConditionViewSetTestCase
 from .database_operation import DatabaseOperationViewSetTestCase
@@ -22,6 +25,7 @@ __all__ = [
     'MessageKeyboardButtonViewSetTestCase',
     'ConditionViewSetTestCase',
     'BackgroundTaskViewSetTestCase',
+    'BackgroundTaskResultViewSetTestCase',
     'APIRequestViewSetTestCase',
     'DatabaseOperationViewSetTestCase',
     'TriggerViewSetTestCase',

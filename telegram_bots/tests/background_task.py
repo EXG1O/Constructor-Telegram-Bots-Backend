@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from rest_framework import status
 from rest_framework.request import Request
@@ -11,12 +12,16 @@ from constructor_telegram_bots.utils.tests import assert_view_basic_protected
 from users.tests.mixins import UserMixin
 from users.utils.tests import assert_view_requires_terms_acceptance
 
-from ..models import BackgroundTask
-from ..views import BackgroundTaskViewSet, DiagramBackgroundTaskViewSet
-from .mixins import BackgroundTaskMixin, TelegramBotMixin
+from ..models import BackgroundTask, BackgroundTaskResult
+from ..views import (
+    BackgroundTaskResultViewSet,
+    BackgroundTaskViewSet,
+    DiagramBackgroundTaskViewSet,
+)
+from .mixins import BackgroundTaskMixin, BotChatMixin, TelegramBotMixin
 
 from contextlib import suppress
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 
 class BackgroundTaskViewSetTestCase(
@@ -531,3 +536,102 @@ class DiagramBackgroundTaskViewSetTestCase(
 
         self.background_task.refresh_from_db()
         self.assertEqual(self.background_task.x, new_x)
+
+
+class BackgroundTaskResultViewSetTestCase(
+    BackgroundTaskMixin, BotChatMixin, TelegramBotMixin, UserMixin, TestCase
+):
+    def setUp(self) -> None:
+        super().setUp()
+
+        self.factory = APIRequestFactory()
+
+        self.task_result: BackgroundTaskResult = self.background_task.results.create(
+            completed_date=timezone.now()
+        )
+        self.task_result.chats.add(self.bot_chat)
+
+        self.list_url_kwargs: dict[str, Any] = {
+            'telegram_bot_id': self.telegram_bot.id,
+            'task_id': self.background_task.id,
+        }
+        self.detail_url_kwargs: dict[str, Any] = {
+            **self.list_url_kwargs,
+            'id': self.task_result.id,
+        }
+
+        self.list_url: str = reverse(
+            'api:telegram-bots:telegram-bot-background-task-result-list',
+            kwargs=self.list_url_kwargs,
+        )
+        self.detail_url: str = reverse(
+            'api:telegram-bots:telegram-bot-background-task-result-detail',
+            kwargs=self.detail_url_kwargs,
+        )
+        self.chats_url: str = reverse(
+            'api:telegram-bots:telegram-bot-background-task-result-chats',
+            kwargs=self.detail_url_kwargs,
+        )
+
+    def test_invalid_telegram_bot_id(self) -> None:
+        view = BackgroundTaskResultViewSet.as_view({'get': 'list'})
+
+        request: Request = self.factory.get(self.list_url)
+        force_authenticate(request, self.user, self.user_access_token)  # type: ignore [arg-type]
+
+        view_kwargs: dict[str, Any] = self.list_url_kwargs.copy()
+        view_kwargs['telegram_bot_id'] = 0
+
+        response: Response = view(request, **view_kwargs)
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_invalid_id(self) -> None:
+        view = BackgroundTaskResultViewSet.as_view({'get': 'retrieve'})
+
+        request: Request = self.factory.get(self.detail_url)
+        force_authenticate(request, self.user, self.user_access_token)  # type: ignore [arg-type]
+
+        view_kwargs: dict[str, Any] = self.detail_url_kwargs.copy()
+        view_kwargs['id'] = 0
+
+        response: Response = view(request, **view_kwargs)
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_list(self) -> None:
+        view = BackgroundTaskResultViewSet.as_view({'get': 'list'})
+
+        request: Request = self.factory.get(self.list_url)
+        assert_view_basic_protected(
+            view, request, self.user_access_token, **self.list_url_kwargs
+        )
+
+        force_authenticate(request, self.user, self.user_access_token)  # type: ignore [arg-type]
+
+        response: Response = view(request, **self.list_url_kwargs)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_retrieve(self) -> None:
+        view = BackgroundTaskResultViewSet.as_view({'get': 'retrieve'})
+
+        request: Request = self.factory.get(self.detail_url)
+        assert_view_basic_protected(
+            view, request, self.user_access_token, **self.detail_url_kwargs
+        )
+
+        force_authenticate(request, self.user, self.user_access_token)  # type: ignore [arg-type]
+
+        response: Response = view(request, **self.detail_url_kwargs)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_chats(self) -> None:
+        view = BackgroundTaskResultViewSet.as_view({'get': 'chats'})
+
+        request: Request = self.factory.get(self.chats_url)
+        assert_view_basic_protected(
+            view, request, self.user_access_token, **self.detail_url_kwargs
+        )
+
+        force_authenticate(request, self.user, self.user_access_token)  # type: ignore [arg-type]
+
+        response: Response = view(request, **self.detail_url_kwargs)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)

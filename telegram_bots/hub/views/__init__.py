@@ -1,6 +1,6 @@
 from .action import ActionViewSet
 from .api_request import APIRequestViewSet
-from .background_task import BackgroundTaskViewSet
+from .background_task import BackgroundTaskResultViewSet, BackgroundTaskViewSet
 from .chat import ChatViewSet
 from .condition import ConditionViewSet
 from .database_operation import DatabaseOperationViewSet
@@ -22,6 +22,7 @@ __all__ = [
     'MessageKeyboardButtonViewSet',
     'ConditionViewSet',
     'BackgroundTaskViewSet',
+    'BackgroundTaskResultViewSet',
     'APIRequestViewSet',
     'DatabaseOperationViewSet',
     'InvoiceViewSet',
