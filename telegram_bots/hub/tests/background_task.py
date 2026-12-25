@@ -15,6 +15,7 @@ from ...tests.mixins import BackgroundTaskMixin, BotChatMixin, TelegramBotMixin
 from ..views import BackgroundTaskResultViewSet, BackgroundTaskViewSet
 from .mixins import HubMixin
 
+from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
 
@@ -114,8 +115,10 @@ class BackgroundTaskResultViewSetTestCase(
 
         self.factory = APIRequestFactory()
 
+        self.current_datetime: datetime = timezone.now()
+
         self.task_result: BackgroundTaskResult = self.background_task.results.create(
-            completed_date=timezone.now()
+            completed_date=self.current_datetime
         )
 
         self.list_url_kwargs: dict[str, Any] = {
@@ -205,7 +208,7 @@ class BackgroundTaskResultViewSetTestCase(
             self.list_url,
             {
                 'chat_ids': [self.bot_chat.id],
-                'completed_date': timezone.now().isoformat(),
+                'completed_date': self.current_datetime.isoformat(),
             },
             format='json',
         )
@@ -217,7 +220,7 @@ class BackgroundTaskResultViewSetTestCase(
 
         BackgroundTaskResult.objects.bulk_create(
             BackgroundTaskResult(
-                task=self.background_task, completed_date=timezone.now()
+                task=self.background_task, completed_date=self.current_datetime
             )
             for _ in range(10)
         )
