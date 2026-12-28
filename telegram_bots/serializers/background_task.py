@@ -57,4 +57,4 @@ class BackgroundTaskResultSerializer(serializers.ModelSerializer[BackgroundTaskR
     class Meta:
         model = BackgroundTaskResult
         fields = ['id', 'chat_count', 'completed_date']
-        read_only_fields = ['id', 'completed_date']
+        read_only_fields = ['completed_date']
