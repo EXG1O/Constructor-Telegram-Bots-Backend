@@ -56,7 +56,9 @@ class BackgroundTaskResult(models.Model):
         related_name='results',
         verbose_name=_('Фоновая задача'),
     )
-    chats = models.ManyToManyField(Chat, verbose_name=_('Чаты'))
+    chats = models.ManyToManyField(
+        Chat, related_name='background_task_results', verbose_name=_('Чаты')
+    )
     completed_date = models.DateTimeField(_('Дата выполнения'))
 
     class Meta(TypedModelMeta):

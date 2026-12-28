@@ -568,10 +568,6 @@ class BackgroundTaskResultViewSetTestCase(
             'api:telegram-bots:telegram-bot-background-task-result-detail',
             kwargs=self.detail_url_kwargs,
         )
-        self.chats_url: str = reverse(
-            'api:telegram-bots:telegram-bot-background-task-result-chats',
-            kwargs=self.detail_url_kwargs,
-        )
 
     def test_invalid_telegram_bot_id(self) -> None:
         view = BackgroundTaskResultViewSet.as_view({'get': 'list'})
@@ -614,19 +610,6 @@ class BackgroundTaskResultViewSetTestCase(
         view = BackgroundTaskResultViewSet.as_view({'get': 'retrieve'})
 
         request: Request = self.factory.get(self.detail_url)
-        assert_view_basic_protected(
-            view, request, self.user_access_token, **self.detail_url_kwargs
-        )
-
-        force_authenticate(request, self.user, self.user_access_token)  # type: ignore [arg-type]
-
-        response: Response = view(request, **self.detail_url_kwargs)
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-
-    def test_chats(self) -> None:
-        view = BackgroundTaskResultViewSet.as_view({'get': 'chats'})
-
-        request: Request = self.factory.get(self.chats_url)
         assert_view_basic_protected(
             view, request, self.user_access_token, **self.detail_url_kwargs
         )

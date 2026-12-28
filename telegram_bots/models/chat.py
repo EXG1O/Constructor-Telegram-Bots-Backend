@@ -33,9 +33,11 @@ class Chat(models.Model):
     if TYPE_CHECKING:
         from django.db.models.fields.related_descriptors import ManyRelatedManager
 
+        from .background_task import BackgroundTaskResult
         from .user import User
 
         users: ManyRelatedManager[User]
+        background_task_results: ManyRelatedManager[BackgroundTaskResult]
 
     class Meta(TypedModelMeta):
         db_table = 'telegram_bot_chat'

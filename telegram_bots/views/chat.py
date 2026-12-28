@@ -11,7 +11,7 @@ from rest_framework.mixins import (
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.viewsets import GenericViewSet
 
-from django_filters.rest_framework import DjangoFilterBackend
+from django_filters.rest_framework import DjangoFilterBackend, FilterSet, NumberFilter
 
 from constructor_telegram_bots.enums import Mode
 from constructor_telegram_bots.mixins import IDLookupMixin
@@ -23,6 +23,19 @@ from users.permissions import IsTermsAccepted
 from ..models import Chat
 from ..serializers import ChatSerializer
 from .mixins import TelegramBotMixin
+
+
+class ChatFilter(FilterSet):
+    background_task_result_id = NumberFilter(method='filter_background_task_result_id')
+
+    class Meta:
+        model = Chat
+        fields = ['background_task_result_id', 'type', 'is_allowed', 'is_blocked']
+
+    def filter_background_task_result_id(
+        self, queryset: QuerySet[Chat], name: str, value: int
+    ) -> QuerySet[Chat]:
+        return queryset.filter(background_task_results__id=value)
 
 
 class ChatViewSet(
@@ -40,7 +53,7 @@ class ChatViewSet(
     pagination_class = LimitOffsetPagination
     filter_backends = [SearchFilter, DjangoFilterBackend, OrderingFilter]
     search_fields = ['telegram_id', 'title', 'username', 'first_name', 'last_name']
-    filterset_fields = ['type', 'is_allowed', 'is_blocked']
+    filterset_class = ChatFilter
     ordering = ['-id']
 
     # Stub for OpenAPI schema generation
